@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111111">
+
+    <title>GameBAIT: The Puzzle Game</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto+Condensed:wght@400;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css?v=3}">
+</head>
+
+<body>
+
+<main class="game">
+
+    <form th:if="${isPlaying}"
+          th:action="@{/quit}"
+          method="post"
+          class="quit-form">
+
+        <button class="quit-game" type="submit">QUIT GAME</button>
+
+    </form>
+
+    <section th:if="${!isPlaying}" class="menu">
+
+        <h1 class="welcome">Welcome to GameBait</h1>
+
+        <p class="tagline">"Use Your Brain and Test Your Patience"</p>
+
+        <p class="tease">You think you can control your anger?</p>
+
+        <form th:action="@{/start}" method="post">
+
+            <button class="primary" type="submit">START GAME</button>
+
+        </form>
+
+        <p class="quote">
+            "When anger rises, think of the consequences."
+            <br>
+            — Confucius
+        </p>
+
+    </section>
+
+
+    <section th:if="${isPlaying && !state.ended}" class="play">
+
+        <h1 class="brand">GameBAIT: THE PUZZLE GAME</h1>
+
+        <div class="question-card">
+
+            <div class="timer">
+                TIME: <span id="time">15</span>s
+            </div>
+
+            <div class="timer-note">
+                Hurry up, time is ticking!
+            </div>
+
+            <div class="question-number"
+                 th:text="'QUESTION ' + ${questionNumber} + ':'">
+            </div>
+
+            <div class="question" th:text="${question}"></div>
+
+            <div class="feedback" th:if="${state.answered}">
+
+                <strong>WRONG ANSWER!</strong>
+
+                <span th:text="${state.feedback}"></span>
+
+            </div>
+
+        </div>
+
+        <div class="meta">
+
+            <div th:text="'LEVEL: ' + ${questionNumber} + '/' + ${totalQuestions}"></div>
+
+            <button class="hint"
+                    id="hintButton"
+                    type="button"
+                    onclick="document.getElementById('hintModal').style.display='flex'">
+
+                HINT
+
+            </button>
+
+            <div class="fails" th:text="'FAIL: ' + ${state.fails}"></div>
+
+        </div>
+
+        <form th:if="${!state.answered && !state.timedOut}"
+              th:action="@{/answer}"
+              method="post"
+              class="answer-form">
+
+            <input
+                id="answer"
+                name="answer"
+                type="text"
+                maxlength="100"
+                placeholder="Enter your answer here..."
+                autocomplete="off"
+                required
+            >
+
+            <button class="submit" type="submit">
+                SUBMIT ANSWER
+            </button>
+
+        </form>
+
+
+        <div class="after-actions"
+             th:if="${state.answered && !isLastQuestion}">
+
+            <form th:action="@{/next}" method="post">
+
+                <button class="submit" type="submit">
+                    NEXT LEVEL
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="after-actions"
+             th:if="${state.answered && isLastQuestion}">
+
+            <form th:action="@{/surrender}" method="post">
+
+                <button class="submit" type="submit">
+                    SURRENDER
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="modal-backdrop"
+             id="hintModal"
+             style="display:none;">
+
+            <div class="modal">
+
+                <h2>HINT?!</h2>
+
+                <p>
+                    WHY DID YOU USE A HINT? DON'T YOU TRUST YOURSELF?
+                    KAYA NIMO NA AYSIG BINUGO!
+                </p>
+
+                <button class="primary"
+                        id="closeHint"
+                        type="button"
+                        onclick="document.getElementById('hintModal').style.display='none'">
+
+                    OKAY!
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <form id="timeoutForm"
+              th:action="@{/timeout}"
+              method="post"
+              hidden>
+        </form>
+
+        <div class="timeout-backdrop" th:if="${state.timedOut}">
+
+            <div class="timeout-box">
+
+                <h2>TIME'S UP!</h2>
+
+                <p>
+                    Too slow! Your time has run out.
+                    Restart from Question 1 or quit to the main menu.
+                </p>
+
+                <div class="after-actions">
+
+                    <form th:action="@{/restart}" method="post">
+
+                        <button class="primary" type="submit">
+                            RESTART
+                        </button>
+
+                    </form>
+
+                    <form th:action="@{/quit}" method="post">
+
+                        <button class="secondary" type="submit">
+                            QUIT
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section th:if="${isPlaying && state.ended}" class="ending">
+
+        <h2 class="ending-title">YOU LOST!</h2>
+
+        <p class="ending-sub">
+            HAVE YOU LOST THE GAME OR YOUR
+            <br>
+            SELF CONTROL?
+        </p>
+
+        <div class="score"
+             th:text="'YOU GOT ' + ${state.fails} + ' OUT OF 10 FAILS'">
+        </div>
+
+        <form th:action="@{/quit}" method="post">
+
+            <button class="primary" type="submit">
+                BACK TO MAIN MENU
+            </button>
+
+        </form>
+
+    </section>
+
+</main>
+
+<script th:src="@{/js/game.js?v=3}"></script>
+
+</body>
+</html>
